@@ -7,24 +7,180 @@
 <meta name="description" content="稿间是一台只做市场营销文案的工作台：填一次品牌素材，选渠道、语气与框架，一次给出三版可直接使用、可随手修改的成稿。">
 <meta name="theme-color" content="#F5F1E8">
 <!-- 字体走本地系统栈：零外部请求，离线 / 国内网络下表现一致 -->
-<link rel="stylesheet" href="styles.css?v=20261205-1">
+<link rel="stylesheet" href="styles.css?v=20261213-1">
+<link rel="stylesheet" href="portal.css?v=20261213-1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23B23A26'/%3E%3Cpath d='M9 8h14M9 13h14M9 18h9M9 23h11' stroke='%23F5F1E8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
-<body>
+<body data-phase="gate">
 <div class="grain" aria-hidden="true"></div>
 <a class="skip-link" href="#main">跳到主内容</a>
 
-<!-- ============ 页眉 ============ -->
-<header class="site-head">
+<!-- ==========================================================================
+     进入页 / 启动页：可配置的三维纸片人物
+     纯 CSS 3D（preserve-3d）拼出六部件棱柱人形，参数写入 CSS 变量实时驱动。
+     ========================================================================== -->
+<section class="gate" id="gate" aria-labelledby="gate-title" aria-describedby="gate-lead">
+  <div class="gate__grid" aria-hidden="true"></div>
+  <div class="gate__glow" aria-hidden="true"></div>
+
+  <header class="gate__top">
+    <div class="gate__brand">
+      <span class="gate__seal" aria-hidden="true">稿</span>
+      <span><strong>稿间</strong><em>COPYDESK</em></span>
+    </div>
+    <span class="gate__issue mono">EDITORIAL NO. 01 &nbsp;/&nbsp; ENTRY</span>
+    <button class="gate__skip" type="button" id="gate-skip">跳过，直接进站 →</button>
+  </header>
+
+  <div class="gate__body">
+    <!-- 左侧：文案 -->
+    <div class="gate__copy">
+      <span class="eyebrow">在动笔之前 / BEFORE THE FIRST LINE</span>
+      <h1 id="gate-title">先摆好<em>姿态</em>，<br>再写好一句。</h1>
+      <p class="gate__lead" id="gate-lead">这是稿间的入口。面前这具纸片人形由你摆布：挪位置、缩放、旋转、给一个动作。调好之后，点击进入工作台。</p>
+      <div class="gate__facts mono">
+        <span><i>6</i> 投放渠道</span>
+        <span><i>8</i> 文案框架</span>
+        <span><i>3</i> 版成稿 / 次</span>
+      </div>
+      <button class="btn btn--primary gate__enter" type="button" id="gate-enter">
+        <span>进入稿间</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="gate__hint">按 <kbd>Enter</kbd> 也可进入 · 参数会记在这台设备上</p>
+    </div>
+
+    <!-- 中间：3D 舞台 -->
+    <div class="stage" id="stage" aria-label="可配置的三维纸片人物舞台">
+      <div class="stage__frame" aria-hidden="true"></div>
+      <div class="stage__floor" aria-hidden="true"></div>
+      <div class="fig-anim" id="fig-anim" data-anim="float" style="--dur:3.2s">
+        <div class="figure" id="figure" style="--px:0px;--py:0px;--scale:1;--rx:-6deg;--ry:-22deg;--rz:0deg">
+          <!-- 头 -->
+          <div class="part part--head" style="--w:76px;--h:76px;--d:70px;--x:0px;--y:-168px;--z:0px">
+            <i class="face face--front"></i><i class="face face--back"></i><i class="face face--left"></i>
+            <i class="face face--right"></i><i class="face face--top"></i><i class="face face--bottom"></i>
+          </div>
+          <!-- 躯干：正面带朱红批注带 -->
+          <div class="part part--torso" style="--w:120px;--h:152px;--d:64px;--x:0px;--y:-38px;--z:0px">
+            <i class="face face--front face--marked"></i><i class="face face--back"></i><i class="face face--left"></i>
+            <i class="face face--right"></i><i class="face face--top"></i><i class="face face--bottom"></i>
+          </div>
+          <!-- 左臂 -->
+          <div class="part part--arm-l" style="--w:32px;--h:132px;--d:32px;--x:-84px;--y:-42px;--z:0px;--rz:10deg">
+            <i class="face face--front"></i><i class="face face--back"></i><i class="face face--left"></i>
+            <i class="face face--right"></i><i class="face face--top"></i><i class="face face--bottom"></i>
+          </div>
+          <!-- 右臂 -->
+          <div class="part part--arm-r" style="--w:32px;--h:132px;--d:32px;--x:84px;--y:-42px;--z:0px;--rz:-10deg">
+            <i class="face face--front"></i><i class="face face--back"></i><i class="face face--left"></i>
+            <i class="face face--right"></i><i class="face face--top"></i><i class="face face--bottom"></i>
+          </div>
+          <!-- 左腿 -->
+          <div class="part part--leg-l" style="--w:40px;--h:142px;--d:40px;--x:-32px;--y:112px;--z:0px">
+            <i class="face face--front"></i><i class="face face--back"></i><i class="face face--left"></i>
+            <i class="face face--right"></i><i class="face face--top"></i><i class="face face--bottom"></i>
+          </div>
+          <!-- 右腿 -->
+          <div class="part part--leg-r" style="--w:40px;--h:142px;--d:40px;--x:32px;--y:112px;--z:0px">
+            <i class="face face--front"></i><i class="face face--back"></i><i class="face face--left"></i>
+            <i class="face face--right"></i><i class="face face--top"></i><i class="face face--bottom"></i>
+          </div>
+        </div>
+      </div>
+      <div class="stage__shadow" aria-hidden="true"></div>
+      <div class="stage__hud mono" id="stage-hud" aria-live="off">
+        <span>POS <b id="hud-pos">0 · 0</b></span>
+        <span>SCALE <b id="hud-scale">1.00</b></span>
+        <span>ROT <b id="hud-rot">-6 · -22 · 0</b></span>
+      </div>
+      <span class="stage__caption mono">FIG. 01 — PAPER SUBJECT</span>
+    </div>
+
+    <!-- 右侧：参数面板 -->
+    <aside class="console" aria-labelledby="console-title">
+      <div class="console__head">
+        <h2 id="console-title">姿态参数 <span class="mono">CONFIG</span></h2>
+        <button class="console__reset" type="button" id="cfg-reset">重置</button>
+      </div>
+
+      <div class="cfg-group">
+        <h3>位置 <span class="mono">POSITION</span></h3>
+        <label class="cfg-row"><span>左右 X</span><input type="range" id="cfg-x" min="-120" max="120" step="2" value="0"><output class="mono" id="out-x">0</output></label>
+        <label class="cfg-row"><span>上下 Y</span><input type="range" id="cfg-y" min="-100" max="100" step="2" value="0"><output class="mono" id="out-y">0</output></label>
+      </div>
+
+      <div class="cfg-group">
+        <h3>大小 <span class="mono">SCALE</span></h3>
+        <label class="cfg-row"><span>缩放</span><input type="range" id="cfg-scale" min="0.6" max="1.6" step="0.02" value="1"><output class="mono" id="out-scale">1.00</output></label>
+      </div>
+
+      <div class="cfg-group">
+        <h3>旋转 <span class="mono">ROTATION</span></h3>
+        <label class="cfg-row"><span>X 俯仰</span><input type="range" id="cfg-rx" min="-180" max="180" step="2" value="-6"><output class="mono" id="out-rx">-6°</output></label>
+        <label class="cfg-row"><span>Y 转身</span><input type="range" id="cfg-ry" min="-180" max="180" step="2" value="-22"><output class="mono" id="out-ry">-22°</output></label>
+        <label class="cfg-row"><span>Z 倾斜</span><input type="range" id="cfg-rz" min="-180" max="180" step="2" value="0"><output class="mono" id="out-rz">0°</output></label>
+      </div>
+
+      <div class="cfg-group cfg-group--anim">
+        <h3>动画 <span class="mono">MOTION</span></h3>
+        <div class="cfg-chips" id="cfg-anim" role="group" aria-label="动画效果">
+          <button type="button" data-anim="none" aria-pressed="false">静止</button>
+          <button type="button" data-anim="float" aria-pressed="true">漂浮</button>
+          <button type="button" data-anim="spin" aria-pressed="false">自转</button>
+          <button type="button" data-anim="breathe" aria-pressed="false">呼吸</button>
+        </div>
+        <label class="cfg-row"><span>速度</span><input type="range" id="cfg-speed" min="0.6" max="2.4" step="0.1" value="1"><output class="mono" id="out-speed">1.0×</output></label>
+      </div>
+
+      <div class="cfg-group cfg-group--presets">
+        <h3>预设 <span class="mono">PRESETS</span></h3>
+        <div class="cfg-presets" id="cfg-presets" role="group" aria-label="预设姿态">
+          <button type="button" data-preset="front">正面</button>
+          <button type="button" data-preset="side">侧身</button>
+          <button type="button" data-preset="top">俯视</button>
+          <button type="button" data-preset="dramatic">戏剧</button>
+        </div>
+      </div>
+
+      <p class="console__note">纯 CSS 3D 拼装，无图片、无 WebGL、无外部库；进入主站后动画停止以节省性能。</p>
+    </aside>
+  </div>
+
+  <footer class="gate__foot mono">
+    <span>© 2026 稿间 COPYDESK</span>
+    <span>零外部请求 / 纸片人物由 CSS 3D 实时渲染</span>
+  </footer>
+</section>
+
+<!-- ==========================================================================
+     主站（进入页过渡后显示）
+     ========================================================================== -->
+<div id="site" class="site" hidden>
+<header class="site-head" id="site-head">
   <div class="wrap head-in">
     <a class="brand" href="#top" aria-label="稿间首页">
       <span class="brand__seal" aria-hidden="true">稿</span>
       <span class="brand__text"><strong>稿间</strong><em>COPYDESK</em></span>
     </a>
-    <p class="head-tagline">只做一件事：把产品的好，写成让人想买的话。</p>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#top" class="nav__link is-current" data-nav="top">首页</a>
+      <a href="#desk" class="nav__link" data-nav="desk">工作台</a>
+      <a href="#work" class="nav__link" data-nav="work">案例</a>
+      <a href="#about" class="nav__link" data-nav="about">关于</a>
+      <a href="#contact" class="nav__link" data-nav="contact">联系</a>
+    </nav>
+
     <div class="head-actions">
+      <button class="icon-btn" type="button" id="btn-search" aria-label="打开搜索" title="搜索 (Ctrl+K)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
       <span class="head-count" id="head-count">收藏 0</span>
       <button class="btn btn--quiet" type="button" id="btn-jump-saved">查看收藏 ↓</button>
+      <button class="icon-btn menu-btn" type="button" id="btn-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -52,7 +208,7 @@
   </section>
 
   <!-- ============ 工作台 ============ -->
-  <div class="wrap workspace">
+  <div class="wrap workspace" id="desk">
 
     <!-- 左栏：素材卡 -->
     <aside class="brief" aria-labelledby="brief-title">
@@ -185,18 +341,141 @@
 
     </section>
   </div>
+
+  <!-- ============ 内容展示：案例 ============ -->
+  <section class="section work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="sec-lead reveal">
+        <span class="eyebrow">SELECTED WORK / 内容展示</span>
+        <h2 id="work-title">同一套素材，<em>六种</em>说法。</h2>
+        <p>框架不是模板库，是说话的顺序。下面六条示例，来自同一份品牌素材在不同渠道与框架下的成稿节选。</p>
+      </div>
+      <div class="work-grid" id="work-grid"></div>
+      <p class="work-foot reveal">以上文字均由站内本地模板生成，可直接到 <a href="#desk">工作台</a> 换成你的品牌素材。</p>
+    </div>
+  </section>
+
+  <!-- ============ 信息模块 ============ -->
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="sec-lead reveal">
+        <span class="eyebrow">ABOUT / 编辑室说明</span>
+        <h2 id="about-title">把写作拆回<em>四个动作</em>。</h2>
+      </div>
+
+      <div class="about-grid">
+        <ol class="steps reveal">
+          <li><span class="mono">01</span><h3>钩子</h3><p>先让人停下来。用具体场景替代形容词，第一句就给出值得读下去的理由。</p></li>
+          <li><span class="mono">02</span><h3>证据</h3><p>再让人相信。数字、工艺、对照物，把主张落到可核查的事实上。</p></li>
+          <li><span class="mono">03</span><h3>对比</h3><p>把「忍下去的代价」和「换过来的好处」并排放在一起，价值才有参照。</p></li>
+          <li><span class="mono">04</span><h3>行动</h3><p>最后给一个不犹豫的下一步。渠道不同，这句话的分寸也不同。</p></li>
+        </ol>
+
+        <aside class="about-side reveal">
+          <div class="metrics">
+            <div><b class="mono">6</b><span>投放渠道排版</span></div>
+            <div><b class="mono">8</b><span>文案框架结构</span></div>
+            <div><b class="mono">5</b><span>语气档位</span></div>
+            <div><b class="mono">3</b><span>单次成稿版本</span></div>
+          </div>
+          <div class="about-note">
+            <span class="mono">EDITOR'S NOTE</span>
+            <p>全部生成逻辑跑在这台设备的浏览器里：不调用接口、不上传素材、不加载外部字体。断网也能写。</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 联系表单 ============ -->
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact__grid">
+      <div class="contact__copy reveal">
+        <span class="eyebrow">CONTACT / 联系编辑室</span>
+        <h2 id="contact-title">有想写的东西，<br><em>说一句</em>就行。</h2>
+        <p>填写右侧表单，内容会整理成一段可直接复制的邮件正文——本站不设服务端，不会替你发送，也不会保存这些文字。</p>
+        <div class="contact__facts mono">
+          <span>响应范围 / 文案结构 · 渠道语气 · 素材梳理</span>
+          <span>本地处理 / 零外部请求</span>
+        </div>
+      </div>
+
+      <form class="contact__form reveal" id="contact-form" novalidate>
+        <div class="cf-row">
+          <div class="field">
+            <label for="cf-name">怎么称呼 <b>必填</b></label>
+            <input class="input" id="cf-name" name="name" type="text" autocomplete="name" placeholder="例：林编辑">
+          </div>
+          <div class="field">
+            <label for="cf-email">邮箱 <b>必填</b></label>
+            <input class="input" id="cf-email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+          </div>
+        </div>
+        <div class="field">
+          <label for="cf-topic">想聊什么</label>
+          <select class="input" id="cf-topic" name="topic">
+            <option value="文案结构">文案结构</option>
+            <option value="渠道语气">渠道语气</option>
+            <option value="素材梳理">素材梳理</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cf-message">说一句 <b>必填</b></label>
+          <textarea class="input" id="cf-message" name="message" rows="4" placeholder="想写给谁、卖什么、卡在哪一步"></textarea>
+        </div>
+        <p class="cf-error" id="cf-error" role="alert" hidden></p>
+        <div class="cf-acts">
+          <button class="btn btn--primary" type="submit" id="cf-submit">整理成邮件正文</button>
+          <span class="mono cf-hint" id="cf-hint">不发送 · 不保存</span>
+        </div>
+        <div class="cf-result" id="cf-result" hidden>
+          <span class="mono">READY TO COPY</span>
+          <pre id="cf-output"></pre>
+          <button class="btn btn--line" type="button" id="cf-copy">复制这段正文</button>
+        </div>
+      </form>
+    </div>
+  </section>
 </main>
 
 <!-- ============ 页脚 ============ -->
 <footer class="site-foot">
+  <div class="wrap foot-main">
+    <div class="foot-brand">
+      <span class="foot-seal" aria-hidden="true">稿</span>
+      <div><strong>稿间 COPYDESK</strong><p>只做一件事：把产品的好，写成让人想买的话。</p></div>
+    </div>
+    <div class="foot-cols">
+      <div><h3>站内</h3><a href="#top">首页</a><a href="#desk">工作台</a><a href="#work">案例</a></div>
+      <div><h3>了解</h3><a href="#about">编辑室说明</a><a href="#about">四个动作</a><a href="#work">框架示例</a></div>
+      <div><h3>其他</h3><a href="#contact">联系</a><button type="button" id="foot-back-gate">重回进入页</button><a href="#top" id="foot-top">回到顶部 ↑</a></div>
+    </div>
+  </div>
   <div class="wrap foot-in">
-    <span>稿间 COPYDESK · 营销文案工作台</span>
+    <span>© 2026 稿间 COPYDESK · 营销文案工作台</span>
     <span>文案由本地模板生成，成稿可直接编辑；示例素材仅供演示。</span>
     <span>本地运行 / 零外部请求</span>
   </div>
 </footer>
+</div><!-- /#site -->
 
-<!-- ============ 全局浮层 ============ -->
+<!-- ============ 搜索面板 ============ -->
+<div class="search" id="search" hidden>
+  <div class="search__veil" data-close="1"></div>
+  <div class="search__card" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">站内搜索</h2>
+    <div class="search__bar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input id="search-input" type="search" autocomplete="off" placeholder="搜索区块、框架、案例…" aria-label="搜索关键词" aria-controls="search-list">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search__list" id="search-list" role="listbox" aria-label="搜索结果"></div>
+    <div class="search__foot mono"><span>↑ ↓ 选择</span><span>Enter 跳转</span><span>Esc 关闭</span></div>
+  </div>
+</div>
+
+<!-- ============ 全局浮层（app.js 依赖） ============ -->
 <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
 
 <div class="dialog" id="dialog" hidden>
@@ -219,7 +498,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=20261205-1"></script>
-<script src="js/app.js?v=20261205-1"></script>
+<script src="js/data.js?v=20261213-1"></script>
+<script src="js/app.js?v=20261213-1"></script>
+<script src="js/portal.js?v=20261213-1"></script>
 </body>
 </html>
