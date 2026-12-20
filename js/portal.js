@@ -12,6 +12,10 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const KEY = 'copydesk.portal.v1';
+  const VISITED_KEY = 'copydesk.visited.v1';
+  const APP_KEY = 'copydesk.state.v2';          // app.js 的本设备数据，只读用于搜索索引
+  // 联系表单 mailto 的收件人：改成你自己的邮箱即可；仅预填，不经服务端、不自动发送
+  const CONTACT_TO = 'editor@aihub-marketing.cc.cd';
   const CD = window.CD || {};
 
   /* 案例：同一份品牌素材在不同渠道 / 框架下的成稿节选，纯本地演示文案 */
@@ -65,6 +69,8 @@
     } catch (e) { return Object.assign({}, DEFAULTS); }
   }
   function saveCfg() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* 隐私模式忽略 */ } }
+  function hasVisited() { try { return localStorage.getItem(VISITED_KEY) === '1'; } catch (e) { return false; } }
+  function markVisited() { try { localStorage.setItem(VISITED_KEY, '1'); } catch (e) { /* 隐私模式忽略 */ } }
 
   /* ---------- 把配置映射到 CSS 变量与读数 ---------- */
   function paint() {
@@ -125,6 +131,7 @@
       document.body.dataset.phase = 'site';
       phase = 'site';
       gate.hidden = true;
+      markVisited();
       const main = $('#main');
       if (main) { main.focus({ preventScroll: true }); }
       scrollToHash();
@@ -161,9 +168,10 @@
       }
       if (phase === 'gate' && e.key === 'Escape') { /* 进入页不响应 Esc，留给浮层 */ }
     });
-    // 深链：点了具体锚点的访客直接落到对应区块，不必再过一次门
+    // 减摩擦：带 hash 的访客、以及本机已「进过站」的回头访客，直接进主站跳过姿态页
     const h = location.hash.replace('#', '');
-    if (h && document.getElementById(h) && h !== 'top') setTimeout(() => enter(true), 0);
+    const deep = !!(h && h !== 'top' && document.getElementById(h));
+    if (deep || hasVisited()) enter(true);
   }
 
   /* ---------- 主站：案例渲染 ---------- */
@@ -220,6 +228,7 @@
 
   /* ---------- 主站：搜索面板 ---------- */
   const SEARCH_ITEMS = [];
+  let SEARCH_ALL = [];
   function buildIndex() {
     const add = (title, desc, kind, target) => SEARCH_ITEMS.push({ title, desc, kind, target });
     add('首页', '写好一句，胜过堆满一页', '区块', '#top');
@@ -231,9 +240,38 @@
     (CD.CHANNELS || []).forEach(c => add(c.name, (c.len || '') + ' · ' + (c.note || ''), '渠道', 'ch:' + c.key));
     WORK.forEach(w => add(w.title, w.tag + ' · ' + w.meta, '案例', '#work'));
   }
+  /* 动态索引：直接读 app.js 的本设备数据，收藏与模板随时可被搜到 */
+  function dynamicItems() {
+    const out = [];
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem(APP_KEY) || '{}') || {}; } catch (e) { return out; }
+    (Array.isArray(st.favorites) ? st.favorites : []).forEach((f, i) => {
+      if (!f || typeof f.text !== 'string') return;
+      const head = (f.text.split('\n')[0] || f.text).trim().slice(0, 30) || '未命名收藏';
+      out.push({
+        title: head,
+        desc: [f.fwName || '', f.chName || '', f.group || '未分组', f.text].filter(Boolean).join(' · ').slice(0, 160),
+        kind: '收藏', target: 'fav:' + i
+      });
+    });
+    (Array.isArray(st.templates) ? st.templates : []).forEach(t => {
+      if (!t || typeof t.name !== 'string') return;
+      out.push({
+        title: t.name,
+        desc: [t.brand && t.brand.name, t.brand && t.brand.product, t.brand && t.brand.audience,
+          CD.CHANNELS && (CD.CHANNELS.find(c => c.key === t.channel) || {}).name,
+          CD.FRAMEWORKS && (CD.FRAMEWORKS.find(f => f.key === t.framework) || {}).name]
+          .filter(Boolean).join(' · ').slice(0, 160),
+        kind: '模板', target: 'tpl:' + t.id
+      });
+    });
+    return out;
+  }
+  function refreshIndex() { SEARCH_ALL = SEARCH_ITEMS.concat(dynamicItems()); }
   let srActive = 0, srResults = [];
   function openSearch() {
     const box = $('#search'); if (!box) return;
+    refreshIndex();
     box.hidden = false;
     const input = $('#search-input'); input.value = '';
     renderResults('');
@@ -248,8 +286,8 @@
   function renderResults(q) {
     const list = $('#search-list'); if (!list) return;
     q = q.trim().toLowerCase();
-    srResults = (q ? SEARCH_ITEMS.filter(it => matchScore(it, q) >= 0)
-      .sort((a, b) => matchScore(a, q) - matchScore(b, q)) : SEARCH_ITEMS).slice(0, 12);
+    srResults = (q ? SEARCH_ALL.filter(it => matchScore(it, q) >= 0)
+      .sort((a, b) => matchScore(a, q) - matchScore(b, q)) : SEARCH_ALL).slice(0, 12);
     srActive = 0;
     if (!srResults.length) {
       list.innerHTML = '<div class="sr-empty">没有找到相关内容，换个词试试。</div>';
@@ -277,19 +315,31 @@
     const t = it.target;
     if (t.indexOf(':') > 0) {
       const [type, key] = t.split(':');
-      const sel = (type === 'fw' ? '#group-framework' : '#group-channel') + ' [data-val="' + key + '"]';
-      const pill = $(sel);
-      const desk = $('#desk'); if (desk) desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (pill) setTimeout(() => pill.click(), 300);
-    } else {
-      const el = $(t); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      history.replaceState(null, '', t);
+      if (type === 'fw' || type === 'ch') {
+        const sel = (type === 'fw' ? '#group-framework' : '#group-channel') + ' [data-val="' + key + '"]';
+        const pill = $(sel);
+        const desk = $('#desk'); if (desk) desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (pill) setTimeout(() => pill.click(), 300);
+        return;
+      }
+      // 收藏 / 模板：落到对应区块，不改动任何数据
+      const anchor = type === 'fav' ? '#saved' : type === 'tpl' ? '#templates' : null;
+      if (anchor) {
+        const el = $(anchor); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', '#desk');
+      }
+      return;
     }
+    const el = $(t); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', t);
   }
   function bindSearch() {
     const btn = $('#btn-search'), box = $('#search'), input = $('#search-input'), list = $('#search-list');
     if (!btn || !box || !input || !list) return;
+    if (document.documentElement.classList.contains('is-touch')) btn.title = '搜索';
     btn.addEventListener('click', openSearch);
+    // 导入恢复 / 收藏 / 模板变动后，立即让搜索索引跟上
+    document.addEventListener('copydesk:data-changed', () => { refreshIndex(); if (!box.hidden) renderResults(input.value); });
     $('.search__veil').addEventListener('click', closeSearch);
     input.addEventListener('input', () => renderResults(input.value));
     list.addEventListener('click', e => { const it = e.target.closest('.sr-item'); if (it) goResult(Number(it.dataset.i)); });
@@ -332,14 +382,24 @@
         target.focus(); return;
       }
       err.hidden = true;
-      const body = [
-        '收件人：稿间编辑室', '主题：[' + topic + '] 来自 ' + name, '',
+      const subject = '[' + topic + '] 来自 ' + name;
+      const mailLines = [
         '称呼：' + name, '回信至：' + email, '', '想聊的事：', msg, '',
         '—— 本段由稿间站内表单在本地整理，未发送、未保存。'
-      ].join('\n');
+      ];
+      const body = ['收件人：稿间编辑室', '主题：' + subject, ''].concat(mailLines).join('\n');
       out.textContent = body;
+      // 预填收件人 / 主题 / 正文，仅生成链接；点一下才唤起邮件客户端，不自动发送
+      const link = $('#cf-mailto');
+      if (link) {
+        link.href = 'mailto:' + CONTACT_TO + '?subject=' + encodeURIComponent(subject)
+          + '&body=' + encodeURIComponent(mailLines.join('\n'));
+        link.setAttribute('aria-label', '唤起邮件客户端，收件人 ' + CONTACT_TO);
+      }
+      const note = $('#cf-mailto-note');
+      if (note) note.textContent = '收件人 ' + CONTACT_TO + ' · 主题与正文已预填 · 点一下唤起邮件客户端，仍不会自动发送';
       result.hidden = false;
-      $('#cf-hint').textContent = '已整理 · 可复制';
+      $('#cf-hint').textContent = '已整理 · 不自动发送';
       result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     const copy = $('#cf-copy');
@@ -355,8 +415,20 @@
     });
   }
 
+  /* ---------- 触屏设备：隐藏键盘快捷键提示，回到按钮操作 ---------- */
+  function detectTouch() {
+    let coarse = false;
+    try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    const touchPoints = navigator.maxTouchPoints || navigator.msMaxTouchPoints || 0;
+    let fine = false;
+    try { fine = window.matchMedia('(pointer: fine)').matches; } catch (e) {}
+    // 主输入是粗指针，或存在多点触控且没有精确指针（触屏笔记本不误判）
+    if (coarse || (touchPoints > 0 && !fine)) document.documentElement.classList.add('is-touch');
+  }
+
   /* ---------- 启动 ---------- */
   function init() {
+    detectTouch();
     cfg = loadCfg();
     bindConsole(); paint();
     bindPhase();
@@ -364,7 +436,7 @@
     bindNav();
     bindSearch();
     bindContact();
-    buildIndex();
+    buildIndex(); refreshIndex();
     // 进入页阶段主站不渲染；深链或点击进入后再启动揭示与主站观察
     if (phase === 'site') { observeReveals(); updateNav(); }
   }
