@@ -215,6 +215,20 @@ a { color: inherit; }
 .sec-head--row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
 .hint { font-size: var(--t-xs); color: var(--muted); letter-spacing: .08em; white-space: nowrap; }
 
+/* 「本设备本地保存」显眼提示：朱红淡底，沿用纸面圆角与等宽标签 */
+.local-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 8px; padding: 3px 9px;
+  border: 1px solid var(--accent-bg); border-radius: var(--r);
+  background: var(--accent-bg); color: var(--accent-ink);
+  font-family: var(--mono); font-size: 10px; line-height: 1.6;
+  letter-spacing: .06em; white-space: nowrap;
+}
+.local-badge::before {
+  content: ""; flex: none; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--accent);
+}
+
 /* ---------- 8. 左栏：素材卡 ---------- */
 .brief { min-width: 0; }
 .brief__inner {
@@ -267,6 +281,15 @@ textarea.input { min-height: 56px; }
 }
 .tool:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-3); }
 .tool--accent:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-bg); }
+
+/* 单个 JSON 备份 / 恢复 */
+.data-tools { border-top: 1px dashed var(--line); margin-top: var(--s3); padding-top: var(--s3); }
+.data-tools__label {
+  display: block; margin-bottom: 8px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--muted);
+}
+.data-tools__row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.data-tools .tool { white-space: normal; line-height: 1.45; }
 
 .presets { border-top: 1px dashed var(--line); margin-top: var(--s3); padding-top: var(--s3); }
 .field-label {
@@ -459,6 +482,8 @@ textarea.input { min-height: 56px; }
 .saved { margin-top: var(--s6); border-top: 2px solid var(--ink); padding-top: var(--s4); }
 .saved__head { display: flex; align-items: baseline; justify-content: space-between; }
 .saved__head .mono { font-size: var(--t-xs); color: var(--muted); letter-spacing: .1em; }
+.saved__head-side { display: flex; align-items: center; gap: 12px; flex: none; }
+.saved__head-side .local-badge { margin-top: 0; }
 .saved__toolbar {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s3); flex-wrap: wrap; margin-top: var(--s3);
@@ -623,6 +648,13 @@ textarea.input { min-height: 56px; }
   .tip { max-width: calc(100vw - 32px); }
   .dialog__card { padding: var(--s3); }
   .foot-in { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+/* ---------- 13.5 触屏设备：隐藏键盘快捷键提示，回到按钮操作 ---------- */
+.is-touch .kbd-hint { display: none !important; }
+/* JS 未执行时的兜底（pointer:coarse 由浏览器判定） */
+@media (pointer: coarse) {
+  .kbd-hint { display: none !important; }
 }
 
 /* ---------- 14. 打印：只留成稿 ---------- */
