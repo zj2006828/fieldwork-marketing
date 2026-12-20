@@ -24,8 +24,9 @@
 <meta name="twitter:description" content="填一次品牌素材，选渠道、语气与框架，一次给出三版可直接使用、可随手修改的营销文案。">
 <meta name="twitter:image" content="https://aihub-marketing.cc.cd/og-cover.png">
 <!-- 字体走本地系统栈：零外部请求，离线 / 国内网络下表现一致 -->
-<link rel="stylesheet" href="styles.css?v=20261220-1">
-<link rel="stylesheet" href="portal.css?v=20261220-1">
+<link rel="stylesheet" href="styles.css?v=20261220-2">
+<link rel="stylesheet" href="portal.css?v=20261220-2">
+<link rel="stylesheet" href="showcase.css?v=20261220-2">
 <!-- 原有 inline SVG 图标保留；再补 .ico 与 iOS 桌面图标 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23B23A26'/%3E%3Cpath d='M9 8h14M9 13h14M9 18h9M9 23h11' stroke='%23F5F1E8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/x-icon" sizes="32x32" href="/favicon.ico">
@@ -207,7 +208,7 @@
 
 <main id="main" tabindex="-1">
 
-  <!-- ============ 首屏 ============ -->
+  <!-- ============ 首屏：海报金句 + 左输入・右产出演示 ============ -->
   <section class="hero wrap" id="top">
     <div class="hero__meta">
       <span class="eyebrow">EDITORIAL NO. 01 / 营销文案工作台</span>
@@ -215,7 +216,52 @@
       <span class="eyebrow eyebrow--right">8 FRAMEWORKS · 6 CHANNELS</span>
     </div>
 
-    <h1 class="hero__title">写好<em>一句</em>，<br>胜过堆满一页。</h1>
+    <!-- 视觉主角：超大字号海报式排版，朱红高亮关键词 -->
+    <h1 class="hero__title hero__poster">把<em>下午三点犯困</em>，<br>从你的日常里<span class="poster__strike">删掉</span></h1>
+    <p class="poster__cap mono">一句顶一页 &nbsp;/&nbsp; 稿间 COPYDESK · 营销文案工作台</p>
+
+    <!-- 魔法演示：左侧极简输入，右侧打字机实时演示三版成稿 -->
+    <div class="magic" id="magic">
+      <div class="magic__in">
+        <span class="magic__label mono">01 / 输入你的品牌</span>
+        <label class="magic__field" for="hero-input">
+          <span class="magic__field-cap mono">BRAND / PRODUCT</span>
+          <input id="hero-input" type="text" value="山茶野 / 原叶冷萃茶" autocomplete="off" spellcheck="false" aria-label="品牌名与产品">
+        </label>
+        <div class="channel-anchors" aria-label="可投放的渠道">
+          <span class="chan chan--xhs"><i class="chan__ico" aria-hidden="true">🍠</i>小红书</span>
+          <span class="chan chan--douyin"><i class="chan__ico" aria-hidden="true">♪</i>抖音</span>
+          <span class="chan chan--wechat"><i class="chan__ico" aria-hidden="true">✆</i>公众号</span>
+        </div>
+        <button class="btn btn--primary magic__btn" type="button" id="hero-gen">
+          <span>生成我的文案</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="magic__hint">不用注册，点一下就进工作台 · 内容只存在你这台设备</p>
+      </div>
+
+      <div class="magic__out">
+        <div class="magic__out-head">
+          <span class="magic__label mono">02 / 三版成稿正在写出来</span>
+          <span class="live-dot mono"><i aria-hidden="true"></i>LIVE</span>
+        </div>
+        <div class="live" id="live-demo" aria-live="off">
+          <article class="live__card" data-live="0">
+            <div class="live__top"><span class="live__no mono">01</span><span class="live__tag mono">小红书 · PAS</span><span class="live__chan chan--xhs">🍠 小红书</span></div>
+            <p class="live__text" data-live-text></p>
+          </article>
+          <article class="live__card" data-live="1">
+            <div class="live__top"><span class="live__no mono">02</span><span class="live__tag mono">抖音口播 · AIDA</span><span class="live__chan chan--douyin">♪ 抖音</span></div>
+            <p class="live__text" data-live-text></p>
+          </article>
+          <article class="live__card" data-live="2">
+            <div class="live__top"><span class="live__no mono">03</span><span class="live__tag mono">公众号 · SCQA</span><span class="live__chan chan--wechat">✆ 公众号</span></div>
+            <p class="live__text" data-live-text></p>
+          </article>
+        </div>
+        <div class="live__foot mono"><span id="live-status">正在写第 1 版…</span><span>8 FRAMEWORKS / 6 CHANNELS</span></div>
+      </div>
+    </div>
 
     <div class="hero__grid">
       <p class="hero__lead">填一次品牌素材，选渠道、语气与框架，一次给你三版能直接用、也能随手改的成稿。<br>没有看板，没有指标，没有流程 —— 只有文案。</p>
@@ -224,6 +270,14 @@
         <p>钩子负责被看见，证据负责被相信，行动负责被点击。</p>
         <span class="mono">— 编辑室手记</span>
       </aside>
+    </div>
+
+    <!-- 品牌吉祥物：从进入页搬来的 CSS 3D 纸片人，角落漂浮，点击可玩 -->
+    <div class="mascot" id="mascot" aria-label="稿间纸片人吉祥物">
+      <button class="mascot__toggle" type="button" id="mascot-toggle" aria-expanded="false" aria-controls="mascot-panel" aria-label="打开纸片人姿态面板">
+        <span class="mascot__hint mono">点我玩玩 ↗</span>
+      </button>
+      <div class="mascot__panel" id="mascot-panel" hidden></div>
     </div>
   </section>
 
@@ -314,6 +368,7 @@
           <h2 id="desk-title">成稿设置 <span>SETUP</span></h2>
           <span class="mono hint kbd-hint">Ctrl / ⌘ + Enter 生成</span>
         </div>
+        <p class="demo-note" id="demo-note"><span class="demo-note__dot" aria-hidden="true"></span><span id="demo-note-text">这是示例，点生成换成你自己的品牌</span></p>
 
         <div class="setup__row">
           <span class="setup__label">投放在哪 <em>CHANNEL</em></span>
@@ -536,8 +591,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=20261220-1"></script>
-<script src="js/app.js?v=20261220-1"></script>
-<script src="js/portal.js?v=20261220-1"></script>
+<script src="js/data.js?v=20261220-2"></script>
+<script src="js/app.js?v=20261220-2"></script>
+<script src="js/portal.js?v=20261220-2"></script>
+<script src="js/showcase.js?v=20261220-2"></script>
 </body>
 </html>
