@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aihub-marketing.cc.cd/sitemap.xml
