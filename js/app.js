@@ -733,6 +733,42 @@
     toast(`已导出 ${list.length} 条收藏`);
   }
 
+  /* ---------- 本设备数据：单个 JSON 备份 / 恢复 ---------- */
+  function exportAll() {
+    syncForm();
+    const payload = {
+      app: 'COPYDESK', kind: 'full-backup', version: 3,
+      exportedAt: new Date().toISOString(),
+      note: '素材 + 模板 + 收藏 + 设置，仅在浏览器本地整理，不含任何上传。',
+      state: clone(S)
+    };
+    download(`稿间-全部数据-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(payload, null, 2), 'application/json');
+    toast('已导出全部数据（素材 / 模板 / 收藏）');
+  }
+  function repaintAll() {
+    paintPills(); paintPresets(); paintTemplates(); fillForm();
+    paintSetupNote(); paintSaved(); applyView();
+    if (S.last) paintResults(); else generate();
+  }
+  function importAll(obj, label) {
+    const next = normalize(obj.state);
+    const doIt = () => {
+      Object.keys(S).forEach(k => { delete S[k]; });
+      Object.assign(S, next);
+      selectedFavs.clear();
+      save();
+      repaintAll();
+      document.dispatchEvent(new CustomEvent('copydesk:data-changed'));
+      toast('已从' + label + '恢复全部数据');
+    };
+    openDialog({
+      title: '导入会覆盖本设备现有数据',
+      body: '当前素材、模板与收藏会被「' + label + '」里的内容替换。想留一份现状，可以先点「一键导出全部」。',
+      confirmText: '覆盖并恢复', onConfirm: doIt
+    });
+  }
+
   /* ---------- Brief / 模板 / 示例 ---------- */
   function exportBrief() {
     syncForm();
@@ -855,6 +891,27 @@
       reader.readAsText(file, 'utf-8');
       e.target.value = '';
     });
+    // 本设备完整备份：一键导出 / 导入恢复
+    $('#btn-export-all') && $('#btn-export-all').addEventListener('click', exportAll);
+    $('#btn-import-all') && $('#btn-import-all').addEventListener('click', () => $('#file-all').click());
+    $('#file-all') && $('#file-all').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        let obj;
+        try { obj = JSON.parse(String(reader.result)); } catch (err) { toast('文件不是有效的 JSON'); return; }
+        if (!obj || typeof obj !== 'object' || !obj.state || typeof obj.state !== 'object'
+          || !Array.isArray(obj.state.favorites) || !Array.isArray(obj.state.templates)) {
+          toast('这不是稿间的完整备份文件'); return;
+        }
+        importAll(obj, '「' + file.name.replace(/\.json$/i, '') + '」');
+      };
+      reader.onerror = () => toast('读取文件失败');
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
     $('#btn-tpl-save') && $('#btn-tpl-save').addEventListener('click', () => {
       syncForm();
       if (!S.brand.name) return toast('先填品牌名，再存为模板');
