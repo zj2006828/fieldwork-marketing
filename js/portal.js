@@ -15,7 +15,7 @@
   const VISITED_KEY = 'copydesk.visited.v1';
   const APP_KEY = 'copydesk.state.v2';          // app.js 的本设备数据，只读用于搜索索引
   // 联系表单 mailto 的收件人：改成你自己的邮箱即可；仅预填，不经服务端、不自动发送
-  const CONTACT_TO = 'editor@aihub-marketing.cc.cd';
+  const CONTACT_TO = '2227482874@qq.com';
   const CD = window.CD || {};
 
   /* 案例：同一份品牌素材在不同渠道 / 框架下的成稿节选，纯本地演示文案 */
