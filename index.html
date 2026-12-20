@@ -6,10 +6,30 @@
 <title>稿间 COPYDESK · 营销文案工作台</title>
 <meta name="description" content="稿间是一台只做市场营销文案的工作台：填一次品牌素材，选渠道、语气与框架，一次给出三版可直接使用、可随手修改的成稿。">
 <meta name="theme-color" content="#F5F1E8">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aihub-marketing.cc.cd/">
+<!-- 搜索结果与社交分享卡片：预览图在根目录 /og-cover.png（1200×630） -->
+<meta property="og:site_name" content="稿间 COPYDESK">
+<meta property="og:type" content="website">
+<meta property="og:title" content="稿间 COPYDESK · 营销文案工作台">
+<meta property="og:description" content="填一次品牌素材，选渠道、语气与框架，一次给出三版可直接使用、可随手修改的营销文案。8 套框架 · 6 个渠道 · 本地生成。">
+<meta property="og:url" content="https://aihub-marketing.cc.cd/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aihub-marketing.cc.cd/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="稿间 COPYDESK · 营销文案工作台">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="稿间 COPYDESK · 营销文案工作台">
+<meta name="twitter:description" content="填一次品牌素材，选渠道、语气与框架，一次给出三版可直接使用、可随手修改的营销文案。">
+<meta name="twitter:image" content="https://aihub-marketing.cc.cd/og-cover.png">
 <!-- 字体走本地系统栈：零外部请求，离线 / 国内网络下表现一致 -->
-<link rel="stylesheet" href="styles.css?v=20261213-1">
-<link rel="stylesheet" href="portal.css?v=20261213-1">
+<link rel="stylesheet" href="styles.css?v=20261220-1">
+<link rel="stylesheet" href="portal.css?v=20261220-1">
+<!-- 原有 inline SVG 图标保留；再补 .ico 与 iOS 桌面图标 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23B23A26'/%3E%3Cpath d='M9 8h14M9 13h14M9 18h9M9 23h11' stroke='%23F5F1E8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/x-icon" sizes="32x32" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body data-phase="gate">
 <div class="grain" aria-hidden="true"></div>
@@ -47,7 +67,7 @@
         <span>进入稿间</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <p class="gate__hint">按 <kbd>Enter</kbd> 也可进入 · 参数会记在这台设备上</p>
+      <p class="gate__hint"><span class="kbd-hint">按 <kbd>Enter</kbd> 也可进入 · </span>参数会记在这台设备上</p>
     </div>
 
     <!-- 中间：3D 舞台 -->
@@ -173,7 +193,7 @@
     </nav>
 
     <div class="head-actions">
-      <button class="icon-btn" type="button" id="btn-search" aria-label="打开搜索" title="搜索 (Ctrl+K)">
+      <button class="icon-btn" type="button" id="btn-search" aria-label="打开搜索" title="搜索 (Ctrl+K)" data-kbd-title="搜索 (Ctrl+K)">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
       <span class="head-count" id="head-count">收藏 0</span>
@@ -215,6 +235,7 @@
       <div class="brief__inner">
         <div class="sec-head">
           <h2 id="brief-title">素材卡 <span>BRIEF</span></h2>
+          <span class="local-badge">本设备本地保存</span>
           <p>写清楚这几行，文案就不会跑偏。</p>
         </div>
 
@@ -259,6 +280,16 @@
           <input type="file" id="file-brief" accept=".json,application/json" hidden>
         </div>
 
+        <!-- 本设备数据：单个 JSON 备份 / 恢复（素材 + 模板 + 收藏 + 设置） -->
+        <div class="data-tools" role="group" aria-label="本设备数据管理">
+          <span class="data-tools__label">本设备数据 / LOCAL BACKUP</span>
+          <div class="data-tools__row">
+            <button class="tool tool--accent" type="button" id="btn-export-all">一键导出全部（JSON）</button>
+            <button class="tool" type="button" id="btn-import-all">导入恢复</button>
+          </div>
+          <input type="file" id="file-all" accept=".json,application/json" hidden>
+        </div>
+
         <div class="presets">
           <span class="field-label">载入示例素材</span>
           <div class="preset-row" id="preset-row"></div>
@@ -281,7 +312,7 @@
       <div class="setup">
         <div class="sec-head sec-head--row">
           <h2 id="desk-title">成稿设置 <span>SETUP</span></h2>
-          <span class="mono hint">Ctrl / ⌘ + Enter 生成</span>
+          <span class="mono hint kbd-hint">Ctrl / ⌘ + Enter 生成</span>
         </div>
 
         <div class="setup__row">
@@ -327,7 +358,10 @@
       <section class="saved" id="saved" aria-labelledby="saved-title">
         <div class="saved__head">
           <h3 id="saved-title">收藏夹 <span>SAVED</span></h3>
-          <span class="mono" id="saved-num">0 条</span>
+          <div class="saved__head-side">
+            <span class="local-badge">本设备本地保存</span>
+            <span class="mono" id="saved-num">0 条</span>
+          </div>
         </div>
         <div class="saved__toolbar">
           <div class="fav-groups" id="fav-groups" role="group" aria-label="收藏分组"></div>
@@ -393,7 +427,7 @@
       <div class="contact__copy reveal">
         <span class="eyebrow">CONTACT / 联系编辑室</span>
         <h2 id="contact-title">有想写的东西，<br><em>说一句</em>就行。</h2>
-        <p>填写右侧表单，内容会整理成一段可直接复制的邮件正文——本站不设服务端，不会替你发送，也不会保存这些文字。</p>
+        <p>填写右侧表单，内容会整理成一段可直接复制的邮件正文，并生成预填好的邮件链接。本站不设服务端，不会替你发送，也不会保存这些文字；点一下只是唤起你自己的邮件客户端。</p>
         <div class="contact__facts mono">
           <span>响应范围 / 文案结构 · 渠道语气 · 素材梳理</span>
           <span>本地处理 / 零外部请求</span>
@@ -430,9 +464,13 @@
           <span class="mono cf-hint" id="cf-hint">不发送 · 不保存</span>
         </div>
         <div class="cf-result" id="cf-result" hidden>
-          <span class="mono">READY TO COPY</span>
+          <span class="mono">READY TO SEND</span>
           <pre id="cf-output"></pre>
-          <button class="btn btn--line" type="button" id="cf-copy">复制这段正文</button>
+          <div class="cf-result__acts">
+            <a class="btn btn--primary" id="cf-mailto" href="mailto:">唤起邮件客户端</a>
+            <button class="btn btn--line" type="button" id="cf-copy">复制这段正文</button>
+          </div>
+          <p class="cf-mailto-note mono" id="cf-mailto-note">收件人、主题、正文已预填 · 点一下唤起邮件客户端，仍不会自动发送</p>
         </div>
       </form>
     </div>
@@ -467,11 +505,11 @@
     <h2 id="search-title" class="visually-hidden">站内搜索</h2>
     <div class="search__bar">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <input id="search-input" type="search" autocomplete="off" placeholder="搜索区块、框架、案例…" aria-label="搜索关键词" aria-controls="search-list">
-      <kbd>Esc</kbd>
+      <input id="search-input" type="search" autocomplete="off" placeholder="搜索区块、框架、案例、收藏、模板…" aria-label="搜索关键词" aria-controls="search-list">
+      <kbd class="kbd-hint">Esc</kbd>
     </div>
     <div class="search__list" id="search-list" role="listbox" aria-label="搜索结果"></div>
-    <div class="search__foot mono"><span>↑ ↓ 选择</span><span>Enter 跳转</span><span>Esc 关闭</span></div>
+    <div class="search__foot mono kbd-hint"><span>↑ ↓ 选择</span><span>Enter 跳转</span><span>Esc 关闭</span></div>
   </div>
 </div>
 
@@ -498,8 +536,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=20261213-1"></script>
-<script src="js/app.js?v=20261213-1"></script>
-<script src="js/portal.js?v=20261213-1"></script>
+<script src="js/data.js?v=20261220-1"></script>
+<script src="js/app.js?v=20261220-1"></script>
+<script src="js/portal.js?v=20261220-1"></script>
 </body>
 </html>
