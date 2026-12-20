@@ -168,10 +168,9 @@
       }
       if (phase === 'gate' && e.key === 'Escape') { /* 进入页不响应 Esc，留给浮层 */ }
     });
-    // 减摩擦：带 hash 的访客、以及本机已「进过站」的回头访客，直接进主站跳过姿态页
-    const h = location.hash.replace('#', '');
-    const deep = !!(h && h !== 'top' && document.getElementById(h));
-    if (deep || hasVisited()) enter(true);
+    // 首屏直达主站：不再要求先点「进入」。纸片人已降级为首屏角落吉祥物（由 showcase.js 搬运）。
+    // 跳过按钮 / Enter 进入 / 深链跳转 / 配置面板逻辑均保留，可玩性不丢。
+    enter(true);
   }
 
   /* ---------- 主站：案例渲染 ---------- */
