@@ -87,7 +87,7 @@ fieldwork-marketing/
 
 - 真实浏览器验收 **32/32 PASS**（SEO/OG/Twitter/robots/sitemap/favicon/og-cover、mailto 预填与不自动发送、进入页直入与跳过/Enter、单个 JSON 全量导出与导入恢复、搜索命中收藏/模板、触屏提示隐藏与按钮可用、三档无溢出、零外部请求、0 JS 错误）；原有 **36/36 PASS** 回归在部署包上重跑通过。
 - 视觉：1440 / 375 的素材卡、收藏夹、联系表单特写与 1440 进入页截图目视通过；沿用米白纸感 + 朱红 + 原字体体系，未引入新配色或外部字体。
-- `mailto` 收件人写在 `js/portal.js` 顶部常量 `CONTACT_TO`（默认 `editor@aihub-marketing.cc.cd`），改成真实邮箱即可；仅预填链接，不经服务端。
+- `mailto` 收件人写在 `js/portal.js` 顶部常量 `CONTACT_TO`（当前 `2227482874@qq.com`）；仅预填链接，不经服务端。
 - `sitemap.xml` 按要求收录五个锚点 URL；注意搜索引擎通常会忽略 `#` 片段，这些条目用于满足站点声明，实际索引仍以首页为准。
 
 ## 如何使用
