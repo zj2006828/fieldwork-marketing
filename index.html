@@ -27,12 +27,14 @@
 <link rel="stylesheet" href="styles.css?v=20261220-2">
 <link rel="stylesheet" href="portal.css?v=20261220-2">
 <link rel="stylesheet" href="showcase.css?v=20261220-2">
+<link rel="stylesheet" href="polish.css?v=20261226-1">
 <!-- 原有 inline SVG 图标保留；再补 .ico 与 iOS 桌面图标 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23B23A26'/%3E%3Cpath d='M9 8h14M9 13h14M9 18h9M9 23h11' stroke='%23F5F1E8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/x-icon" sizes="32x32" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body data-phase="gate">
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <a class="skip-link" href="#main">跳到主内容</a>
 
@@ -238,6 +240,12 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <p class="magic__hint">不用注册，点一下就进工作台 · 内容只存在你这台设备</p>
+        <div class="magic__trust mono" aria-label="功能概览">3 秒生成 · 8 框架 · 6 渠道</div>
+        <div class="magic__samples" role="group" aria-label="一键切换示例品牌">
+          <button class="sample-chip" type="button" data-sample="山茶野 / 原叶冷萃茶">山茶野 · 冷萃茶</button>
+          <button class="sample-chip" type="button" data-sample="云屿 / 手冲咖啡">云屿 · 手冲</button>
+          <button class="sample-chip" type="button" data-sample="慢慢来 / 便携香薰">慢慢来 · 香薰</button>
+        </div>
       </div>
 
       <div class="magic__out">
@@ -275,7 +283,7 @@
     <!-- 品牌吉祥物：从进入页搬来的 CSS 3D 纸片人，角落漂浮，点击可玩 -->
     <div class="mascot" id="mascot" aria-label="稿间纸片人吉祥物">
       <button class="mascot__toggle" type="button" id="mascot-toggle" aria-expanded="false" aria-controls="mascot-panel" aria-label="打开纸片人姿态面板">
-        <span class="mascot__hint mono">点我玩玩 ↗</span>
+        <span class="mascot__hint mono">点我调姿态 ↗</span>
       </button>
       <div class="mascot__panel" id="mascot-panel" hidden></div>
     </div>
@@ -284,12 +292,26 @@
   <!-- ============ 工作台 ============ -->
   <div class="wrap workspace" id="desk">
 
+    <!-- 工作台顶部工具条：三段跳转 + 本设备数据管理 -->
+    <div class="desk-topbar" id="desk-topbar">
+      <nav class="desk-tabs" aria-label="工作台快速跳转">
+        <a href="#desk-brief" data-desk-tab="brief">素材</a>
+        <a href="#desk-setup" data-desk-tab="setup">设置</a>
+        <a href="#desk-outputs" data-desk-tab="drafts">成稿</a>
+      </nav>
+      <div class="desk-topbar__data">
+        <span class="local-badge">本设备本地保存</span>
+        <button class="tool tool--accent" type="button" id="btn-export-all">一键导出全部（JSON）</button>
+        <button class="tool" type="button" id="btn-import-all">导入恢复</button>
+        <input type="file" id="file-all" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
     <!-- 左栏：素材卡 -->
     <aside class="brief" aria-labelledby="brief-title">
-      <div class="brief__inner">
+      <div class="brief__inner" id="desk-brief">
         <div class="sec-head">
           <h2 id="brief-title">素材卡 <span>BRIEF</span></h2>
-          <span class="local-badge">本设备本地保存</span>
           <p>写清楚这几行，文案就不会跑偏。</p>
         </div>
 
@@ -304,24 +326,27 @@
             <input class="input" id="f-product" name="product" type="text" autocomplete="off" placeholder="例：原叶冷萃茶">
           </div>
           <div class="field">
-            <label for="f-audience">说给谁听</label>
-            <input class="input" id="f-audience" name="audience" type="text" autocomplete="off" placeholder="例：一线城市通勤白领">
-          </div>
-          <div class="field">
             <label for="f-promise">一句话主张</label>
             <textarea class="input" id="f-promise" name="promise" rows="2" placeholder="你希望对方记住的那一句"></textarea>
           </div>
-          <div class="field">
-            <label for="f-pains">他们烦什么 <b>逗号分隔</b></label>
-            <textarea class="input" id="f-pains" name="pains" rows="2" placeholder="下午三点犯困，想喝甜的又怕糖"></textarea>
-          </div>
-          <div class="field">
-            <label for="f-points">我们的卖点 <b>逗号分隔</b></label>
-            <textarea class="input" id="f-points" name="points" rows="2" placeholder="0 糖 0 脂，原叶 12 小时冷萃"></textarea>
-          </div>
-          <div class="field">
-            <label for="f-competitors">对标谁 <b>可留空</b></label>
-            <input class="input" id="f-competitors" name="competitors" type="text" autocomplete="off" placeholder="例：东方树叶，三得利">
+          <button class="brief-more__toggle" type="button" id="brief-more-toggle" aria-expanded="false" aria-controls="brief-more">展开更多字段（4 项） <span aria-hidden="true">＋</span></button>
+          <div class="brief-more" id="brief-more" hidden>
+            <div class="field">
+              <label for="f-audience">说给谁听</label>
+              <input class="input" id="f-audience" name="audience" type="text" autocomplete="off" placeholder="例：一线城市通勤白领">
+            </div>
+            <div class="field">
+              <label for="f-pains">他们烦什么 <b>逗号分隔</b></label>
+              <textarea class="input" id="f-pains" name="pains" rows="2" placeholder="下午三点犯困，想喝甜的又怕糖"></textarea>
+            </div>
+            <div class="field">
+              <label for="f-points">我们的卖点 <b>逗号分隔</b></label>
+              <textarea class="input" id="f-points" name="points" rows="2" placeholder="0 糖 0 脂，原叶 12 小时冷萃"></textarea>
+            </div>
+            <div class="field">
+              <label for="f-competitors">对标谁 <b>可留空</b></label>
+              <input class="input" id="f-competitors" name="competitors" type="text" autocomplete="off" placeholder="例：东方树叶，三得利">
+            </div>
           </div>
           <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
         </form>
@@ -332,16 +357,6 @@
           <button class="tool" type="button" id="btn-brief-import">导入 Brief</button>
           <button class="tool tool--accent" type="button" id="btn-tpl-save">存为模板</button>
           <input type="file" id="file-brief" accept=".json,application/json" hidden>
-        </div>
-
-        <!-- 本设备数据：单个 JSON 备份 / 恢复（素材 + 模板 + 收藏 + 设置） -->
-        <div class="data-tools" role="group" aria-label="本设备数据管理">
-          <span class="data-tools__label">本设备数据 / LOCAL BACKUP</span>
-          <div class="data-tools__row">
-            <button class="tool tool--accent" type="button" id="btn-export-all">一键导出全部（JSON）</button>
-            <button class="tool" type="button" id="btn-import-all">导入恢复</button>
-          </div>
-          <input type="file" id="file-all" accept=".json,application/json" hidden>
         </div>
 
         <div class="presets">
@@ -363,7 +378,7 @@
     <!-- 右栏：设置 + 成稿 + 收藏 -->
     <section class="desk" aria-labelledby="desk-title">
 
-      <div class="setup">
+      <div class="setup" id="desk-setup">
         <div class="sec-head sec-head--row">
           <h2 id="desk-title">成稿设置 <span>SETUP</span></h2>
           <span class="mono hint kbd-hint">Ctrl / ⌘ + Enter 生成</span>
@@ -393,7 +408,7 @@
         </div>
       </div>
 
-      <section class="outputs" aria-labelledby="out-title">
+      <section class="outputs" id="desk-outputs" aria-labelledby="out-title">
         <div class="outputs__head">
           <h3 id="out-title">成稿 <span>DRAFTS</span></h3>
           <div class="outputs__acts">
@@ -429,6 +444,11 @@
       </section>
 
     </section>
+
+    <!-- 移动端底部粘性生成按钮 -->
+    <div class="mobile-gen" id="mobile-gen">
+      <button class="btn btn--primary" type="button" id="mobile-gen-btn">生成 3 版文案 <span aria-hidden="true">→</span></button>
+    </div>
   </div>
 
   <!-- ============ 内容展示：案例 ============ -->
@@ -595,5 +615,6 @@
 <script src="js/app.js?v=20261220-2"></script>
 <script src="js/portal.js?v=20261220-2"></script>
 <script src="js/showcase.js?v=20261220-2"></script>
+<script src="js/polish.js?v=20261226-1"></script>
 </body>
 </html>
