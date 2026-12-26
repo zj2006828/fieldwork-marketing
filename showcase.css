@@ -80,13 +80,19 @@
 /* 三版成稿实时演示 */
 .live { position: relative; display: grid; align-content: start; gap: 10px; flex: 1; margin-top: var(--s3); }
 .live__card {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; opacity: 1;
   background: var(--paper-2); border: 1px solid var(--line);
-  padding: 11px 15px; opacity: .34;
-  transition: opacity var(--d-base) var(--ease), border-color var(--d-base) var(--ease), box-shadow var(--d-base) var(--ease), transform var(--d-base) var(--ease);
+  padding: 11px 15px;
+  transition: border-color var(--d-base) var(--ease), box-shadow var(--d-base) var(--ease), transform var(--d-base) var(--ease);
 }
-.live__card.is-active { opacity: 1; border-color: var(--accent); box-shadow: var(--sh-1); transform: translateX(-2px); }
-.live__card.is-done   { opacity: .74; }
+.live__card.is-active { border-color: var(--accent); box-shadow: var(--sh-1); transform: translateX(-2px); }
+.live__card.is-active::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--accent); transform-origin: top;
+  animation: annotGrow .45s var(--ease) both;
+}
+.live__card.is-done { opacity: 1; }
+@keyframes annotGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 /* 墨水晕染：切换版次时从左侧批注线扩散一圈淡墨 */
 .live__card.is-inking::after {
   content: ""; position: absolute; left: 8%; top: 50%; width: 120px; height: 120px;
@@ -104,8 +110,15 @@
   font-size: var(--t-sm); line-height: 1.75; color: var(--ink);
   white-space: pre-wrap; word-break: break-word;
 }
+.live__card.is-active .live__text {
+  animation: inkSpread 1.3s ease-out infinite alternate;
+}
 .live__card.is-active .live__text::after {
   content: "▏"; color: var(--accent); animation: caretBlink .9s steps(1) infinite;
+}
+@keyframes inkSpread {
+  from { text-shadow: 0 0 0 rgba(178,58,38,0); }
+  to   { text-shadow: 0 0 7px rgba(178,58,38,.16); }
 }
 @keyframes caretBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .live__foot {
@@ -128,34 +141,33 @@
 
 /* ---------- 4. 品牌吉祥物：角落漂浮的 CSS 3D 纸片人 ---------- */
 .mascot {
-  position: absolute; right: 0; top: 92px; z-index: 4;
-  width: 158px; height: 178px;
+  position: absolute; right: 0; top: 41px; z-index: 4;
+  width: 200px; height: 224px;
 }
 .mascot__toggle {
   position: absolute; inset: 0; z-index: 3;
   border: 0; background: transparent; cursor: pointer; padding: 0;
 }
 .mascot__hint {
-  position: absolute; right: 4px; bottom: 0;
-  font-size: 9px; letter-spacing: .12em; color: var(--accent-ink);
+  position: absolute; right: 0; bottom: 6px;
+  font-size: 12px; letter-spacing: .08em; color: var(--accent-ink);
   background: var(--paper-2); border: 1px solid var(--line);
-  padding: 2px 7px; opacity: 0; transform: translateY(4px);
+  padding: 3px 9px; opacity: 1; transform: none;
   transition: opacity var(--d-fast) ease-out, transform var(--d-fast) ease-out;
 }
-.mascot:hover .mascot__hint, .mascot__toggle:focus-visible .mascot__hint { opacity: 1; transform: none; }
 .mascot__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 搬进来的舞台：只留纸片人本体，去掉边框 / 网格 / HUD / 取景框 / 地影 */
 .mascot .stage {
   position: relative; align-self: auto; min-height: 0;
-  width: 158px; height: 178px; border: 0; overflow: visible;
+  width: 200px; height: 224px; border: 0; overflow: visible;
   background: transparent; perspective: 700px; perspective-origin: 50% 50%;
   display: block;
 }
 .mascot .stage__frame, .mascot .stage__floor, .mascot .stage__hud,
 .mascot .stage__caption, .mascot .stage__shadow { display: none; }
 .mascot .fig-anim { left: 50%; top: 50%; }
-.mascot .figure { --stage-zoom: .34; }
+.mascot .figure { --stage-zoom: .43; }
 /* portal.css 会在主站阶段停掉 fig-anim；这里用更高优先级 + !important 让吉祥物继续漂浮 */
 body[data-phase="site"] .mascot .fig-anim[data-anim="float"]   { animation: mascotFloat var(--dur) ease-in-out infinite !important; }
 body[data-phase="site"] .mascot .fig-anim[data-anim="spin"]    { animation: figSpin var(--dur) linear infinite !important; }
@@ -216,19 +228,20 @@ body[data-phase="site"] .mascot .fig-anim[data-anim="none"]    { animation: none
   .magic { grid-template-columns: minmax(0, 1fr); }
   .magic__out { min-height: 260px; }
   .hero__poster { max-width: calc(100% - 130px); }
-  .mascot { width: 128px; height: 148px; top: 84px; }
-  .mascot .stage { width: 128px; height: 148px; }
-  .mascot .figure { --stage-zoom: .28; }
+  .mascot { width: 160px; height: 180px; top: 100px; }
+  .mascot .stage { width: 160px; height: 180px; }
+  .mascot .figure { --stage-zoom: .34; }
 }
 @media (max-width: 640px) {
   .hero__meta .eyebrow--right { display: none; }
   .hero__poster { max-width: 100%; font-size: clamp(32px, 8.4vw, 50px); }
   .poster__cap { letter-spacing: .1em; }
-  /* 吉祥物移到首屏末尾角落，不再压住文字，仍可点击玩耍 */
-  .mascot { position: relative; right: auto; top: auto; width: 112px; height: 132px; margin: var(--s4) 0 0 auto; }
-  .mascot .stage { width: 112px; height: 132px; }
-  .mascot .figure { --stage-zoom: .24; }
-  .mascot__panel { right: 0; width: min(262px, calc(100vw - 48px)); }
+  /* 移动端收进右下角可展开小钮，不占首屏纵向高度 */
+  .mascot { position: fixed; right: 12px; bottom: 76px; top: auto; width: 54px; height: 62px; margin: 0; z-index: 40; }
+  .mascot .stage { width: 54px; height: 62px; }
+  .mascot .figure { --stage-zoom: .13; }
+  .mascot__hint { display: none; }
+  .mascot__panel { position: fixed; right: 12px; bottom: 148px; top: auto; width: min(262px, calc(100vw - 24px)); }
   .magic__in, .magic__out { padding: var(--s3); }
   .magic__field input { font-size: 17px; }
   .live__foot span:last-child { display: none; }
