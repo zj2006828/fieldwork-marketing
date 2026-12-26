@@ -231,6 +231,7 @@
   function buildIndex() {
     const add = (title, desc, kind, target) => SEARCH_ITEMS.push({ title, desc, kind, target });
     add('首页', '写好一句，胜过堆满一页', '区块', '#top');
+    add('品牌智能服务站', '安义老坛霉豆腐：知识库问答（带出处·拒答·转人工）/ 评论情感分析 / 个性化推荐与触达', '区块', '#station');
     add('工作台', '素材卡 / 成稿设置 / 三版成稿 / 收藏夹', '区块', '#desk');
     add('案例', '同一套素材，六种说法', '区块', '#work');
     add('关于 · 编辑室说明', '把写作拆回四个动作', '区块', '#about');
