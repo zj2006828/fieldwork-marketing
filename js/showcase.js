@@ -49,11 +49,13 @@
     const box = $('#live-demo'); if (!box) return;
     const cards = $$('.live__card', box);
     const status = $('#live-status');
+    // 三版始终保持完整可读正文：只有当前活跃版重新逐字书写，其余两版不变灰、不清空
+    cards.forEach((c, i) => {
+      const t = $('[data-live-text]', c);
+      if (t) t.textContent = LINES[i] || '';
+      c.classList.add('is-done');
+    });
     if (reduced()) {
-      cards.forEach((c, i) => {
-        const t = $('[data-live-text]', c); if (t) t.textContent = LINES[i] || '';
-        c.classList.add('is-done');
-      });
       if (status) status.textContent = '三版已成稿 · 点左侧换成你的品牌';
       return;
     }
@@ -61,18 +63,20 @@
       c.classList.add('is-inking');
       setTimeout(() => c.classList.remove('is-inking'), 880);
     };
-    function next() {
-      cards.forEach(c => c.classList.remove('is-active', 'is-done'));
-      liveIdx = 0; livePos = 0;
-      if (status) status.textContent = '正在写第 1 版…';
-      const first = cards[0];
-      first.classList.add('is-active'); ink(first);
+    function begin(i) {
+      cards.forEach(c => c.classList.remove('is-active'));
+      liveIdx = i; livePos = 0;
+      const card = cards[i]; if (!card) return;
+      const el = $('[data-live-text]', card);
+      if (el) el.textContent = '';
+      card.classList.add('is-active'); ink(card);
+      if (status) status.textContent = '正在写第 ' + (i + 1) + ' 版…';
       step();
     }
     function step() {
       if (livePaused) return;
       const card = cards[liveIdx];
-      if (!card) { liveTimer = setTimeout(next, 1700); return; }
+      if (!card) return;
       const el = $('[data-live-text]', card);
       const line = LINES[liveIdx] || '';
       if (livePos <= line.length) {
@@ -83,23 +87,27 @@
       }
       card.classList.remove('is-active');
       card.classList.add('is-done');
-      liveIdx++;
-      if (liveIdx >= cards.length) {
-        if (status) status.textContent = '三版已成稿 · 点左侧换成你的品牌';
-        liveTimer = setTimeout(next, 1900);
-        return;
-      }
-      const c2 = cards[liveIdx];
-      c2.classList.add('is-active'); ink(c2);
-      livePos = 0;
-      if (status) status.textContent = '正在写第 ' + (liveIdx + 1) + ' 版…';
-      liveTimer = setTimeout(step, 260);
+      if (status) status.textContent = '三版已成稿 · 点左侧换成你的品牌';
+      liveTimer = setTimeout(() => begin((liveIdx + 1) % cards.length), 600);
     }
-    next();
+    begin(0);
     document.addEventListener('visibilitychange', () => {
       livePaused = document.hidden;
       clearTimeout(liveTimer);
       if (!livePaused) step();
+    });
+  }
+
+  /* ---------- 2b. 示例品牌一键切换 chips ---------- */
+  function initSamples() {
+    const input = $('#hero-input'); if (!input) return;
+    $$('.sample-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const v = chip.getAttribute('data-sample') || '';
+        input.value = v;
+        $$('.sample-chip').forEach(c => c.classList.toggle('is-on', c === chip));
+        input.focus();
+      });
     });
   }
 
@@ -160,6 +168,7 @@
     try {
       mountMascot();
       initLive();
+      initSamples();
       initHeroGen();
       initDraftTags();
     } catch (e) {
